@@ -143,7 +143,7 @@ function AddProductForm({ onProductAdded, onCancel }: AddProductFormProps) {
       {error && <p>{error}</p>}
 
       <button type="submit" disabled={loading}>
-        {loading ? 'Добавление...' : 'Добавить товар'}
+        {loading ? 'Добавление...' : 'Готово'}
       </button>
 
       <button type="button" onClick={onCancel}>

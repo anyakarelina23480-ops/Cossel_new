@@ -1,5 +1,3 @@
-/* Главная страница */
-
 .mainpage {
   text-align: center;
   padding: 40px 20px;
@@ -36,8 +34,6 @@
   font-size: 20px;
   border: 2px solid #aa81a1;
 }
-
-/* Общие кнопки */
 
 .button-chooseproduct,
 .button-next,
@@ -96,8 +92,6 @@
   color: white;
 }
 
-/* Анкета */
-
 #quizForm {
   max-width: 800px;
   margin: 50px auto;
@@ -143,8 +137,6 @@
 .button-prev {
   margin: 10px;
 }
-
-/* Каталог и избранное */
 
 .catalog-section,
 .favorites-section {
@@ -236,8 +228,6 @@
   padding: 8px 14px;
 }
 
-/* Результаты анкеты */
-
 .quiz-result {
   max-width: 1200px;
   margin: 50px auto;
@@ -256,8 +246,6 @@
   font-size: 20px;
   text-align: center;
 }
-
-/* Страница товара */
 
 .product-section {
   max-width: 1000px;
@@ -283,15 +271,12 @@
   font-size: 20px;
 }
 
-/* Пустые состояния */
-
 .empty-message {
   text-align: center;
   font-size: 20px;
   padding: 30px;
 }
 
-/* Анимация */
 
 @keyframes fadeIn {
   from {
@@ -304,8 +289,6 @@
     transform: translateY(0);
   }
 }
-
-/* Адаптивность */
 
 @media (max-width: 768px) {
   .mainpage h1 {
@@ -393,7 +376,6 @@
   border-color: #aa81a1;
   box-shadow: 0 0 6px rgba(30, 75, 90, 0.7);
 }
-/* Кнопки анкеты */
 
 #quizForm .button-next,
 #quizForm .button-prev {
@@ -407,8 +389,6 @@
   box-shadow: none;
 }
 
-/* Бледная кнопка «Назад» */
-
 #quizForm .button-prev {
   background: #f1e9ee;
   color: #b9a3b3;
@@ -421,7 +401,6 @@
   color: #92778a;
   border-color: #b9a3b3;
 }
-/* Кнопки в карточках товаров */
 
 .product-actions {
   display: flex;
@@ -430,8 +409,6 @@
   gap: 12px;
   margin-top: auto;
 }
-
-/* Кнопка «Подробнее» */
 
 .product-card .btn-details {
   display: inline-block;
@@ -549,4 +526,193 @@
     .product-info {
         text-align: center;
     }
+}
+
+.admin-login input,
+.product-form input,
+.product-form select,
+.product-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid #aa81a1;
+  border-radius: 14px;
+  background: white;
+  color: #366372;
+  font-family: inherit;
+  font-size: 18px;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.product-form textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.admin-login input:focus,
+.product-form input:focus,
+.product-form select:focus,
+.product-form textarea:focus {
+  border-color: #aa81a1;
+  box-shadow: 0 0 6px rgba(30, 75, 90, 0.7);
+}
+
+.admin-login label,
+.product-form label {
+  flex: 0 0 100%;
+  margin-top: 8px;
+  font-size: 18px;
+  color: #1e4b5a;
+}
+
+
+.admin-login button,
+.product-form button,
+.admin-actions button {
+  padding: 10px 18px;
+  border: 2px solid #aa81a1;
+  border-radius: 14px;
+  background: #f7e3ea;
+  color: #aa81a1;
+  font-family: inherit;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 0 #aa81a1;
+}
+
+.admin-login button:hover:not(:disabled),
+.product-form button:hover:not(:disabled),
+.admin-actions button:hover:not(:disabled) {
+  background: #aa81a1;
+  color: white;
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+.admin-login button:disabled,
+.product-form button:disabled,
+.admin-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.product-form button[type="button"] {
+  background: #f1e9ee;
+  color: #b9a3b3;
+  border-color: #cbb8c6;
+  box-shadow: 0 4px 0 #cbb8c6;
+}
+
+.product-form button[type="button"]:hover:not(:disabled) {
+  background: #e5d7e0;
+  color: #92778a;
+  border-color: #b9a3b3;
+  box-shadow: none;
+}
+
+
+.admin-login {
+  padding: 40px 20px;
+}
+
+.admin-login form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  justify-content: center;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 30px;
+  background: rgba(255, 255, 255, 0.45);
+  border-radius: 20px;
+  color: #366372;
+}
+
+.admin-login button[type="submit"] {
+  margin-top: 16px;
+}
+
+.product-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  max-width: 700px;
+  margin: 0 auto 40px;
+  padding: 30px;
+  background: rgba(255, 255, 255, 0.45);
+  border-radius: 20px;
+  color: #366372;
+}
+
+.product-form h2 {
+  flex: 0 0 100%;
+  margin: 0 0 10px;
+  text-align: center;
+  color: #1e4b5a;
+}
+
+.product-form input,
+.product-form select,
+.product-form textarea {
+  flex: 0 0 100%;
+}
+
+.product-form button {
+  margin-top: 16px;
+}
+
+.product .product-form {
+  grid-column: 1 / -1;
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin: 0 auto 30px;
+}
+
+.admin-actions p {
+  flex: 0 0 100%;
+  text-align: center;
+}
+
+.product .admin-actions {
+  grid-column: 1 / -1;
+  justify-content: flex-start;
+  margin: 0;
+}
+
+.admin-login form p,
+.product-form p,
+.admin-actions p {
+  flex: 0 0 100%;
+  margin: 8px 0 0;
+  text-align: center;
+  color: #b5475b;
+}
+
+@media (max-width: 768px) {
+  .admin-login form,
+  .product-form {
+    padding: 20px;
+  }
+
+  .product-form button,
+  .admin-login button {
+    flex: 1 1 100%;
+  }
+
+  .product .admin-actions {
+    justify-content: center;
+  }
 }
