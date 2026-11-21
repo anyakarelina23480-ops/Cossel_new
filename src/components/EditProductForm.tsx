@@ -19,19 +19,26 @@ function EditProductForm({
   const [category, setCategory] = useState(product.category)
   const [description, setDescription] = useState(product.description)
   const [ingredients, setIngredients] = useState(product.ingredients)
+  const [image, setImage] = useState(product.image)
+  const [type, setType] = useState(product.type.join(', '))
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError('')
-
+    const typeList = type
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean)
     if (
       !name.trim() ||
       !brand.trim() ||
       !category.trim() ||
       !description.trim() ||
-      !ingredients.trim()
+      !ingredients.trim() ||
+      !image.trim() ||
+      typeList.length === 0
     ) {
       setError('Заполните все обязательные поля')
       return
@@ -55,6 +62,8 @@ function EditProductForm({
             category,
             description: description.trim(),
             ingredients: ingredients.trim(),
+            image: image.trim(),
+            type: typeList,
           }),
         }
       )
@@ -111,7 +120,15 @@ function EditProductForm({
         onChange={(e) => setIngredients(e.target.value)}
         required
       />
+      <label>Путь к изображению:</label>
+      <input value={image} onChange={(e) => setImage(e.target.value)} required />
 
+      <label>Особенности:</label>
+      <input
+        value={type}
+        onChange={(e) => setType(e.target.value)}
+        required
+      />
       {error && <p>{error}</p>}
 
       <button type="submit" disabled={loading}>
