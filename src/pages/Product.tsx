@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import type { Product as ProductType } from '../data/products'
 import EditProductForm from '../components/EditProductForm'
 import DeleteProductButton from '../components/DeleteProductForm'
@@ -8,7 +8,14 @@ import { API_URL } from '../data/config'
 function Product() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-
+  const location = useLocation()
+  function goBack(): void {
+    if (location.key === 'default') {
+      navigate('/products')
+    } else {
+      navigate(-1)
+    }
+  }
   const [product, setProduct] = useState<ProductType | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -81,10 +88,20 @@ function Product() {
   if (!product) {
     return <main className="product"><h1>Товар не найден</h1></main>
   }
-
   return (
     <main className="product">
-      <h1>{product.name}</h1>
+      <div className="product-header">
+        <button
+          type="button"
+          className="back-arrow"
+          onClick={goBack}
+          aria-label="Назад"
+        >
+          ←
+        </button>
+
+        <h1>{product.name}</h1>
+      </div>
 
       {isAdmin && !isEditing && (
         <div className="admin-actions">
