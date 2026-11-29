@@ -3,32 +3,10 @@ import ProductCard from '../components/ProductCard'
 import type { Product } from '../data/products'
 import { productGroups, type ProductGroup } from '../data/categories'
 import { API_URL } from '../data/config'
+import { featureOptions } from '../data/features'
 
 type Allergen = 'paraben' | 'sulfate' | 'parfum' | 'alcohol'
 
-interface FeatureOption {
-  value: string
-  label: string
-}
-
-const featureOptions: Record<ProductGroup, FeatureOption[]> = {
-  eyes: [
-    { value: 'чувствительные', label: 'Чувствительные' },
-    { value: 'средние', label: 'Средние' },
-    { value: 'нормальные', label: 'Не чувствительные' },
-  ],
-  face: [
-    { value: 'сухая', label: 'Сухая' },
-    { value: 'жирная', label: 'Жирная' },
-    { value: 'нормальная', label: 'Нормальная' },
-    { value: 'комбинированная', label: 'Комбинированная' },
-  ],
-  lips: [
-    { value: 'сухие', label: 'Сухие' },
-    { value: 'нормальные', label: 'Нормальные' },
-    { value: 'увлажнённые', label: 'Увлажнённые' },
-  ],
-}
 
 const allergenKeywords: Record<Allergen, string[]> = {
   paraben: ['paraben'],

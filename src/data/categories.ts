@@ -11,3 +11,9 @@ export const groupLabels: Record<ProductGroup, string> = {
   face: 'Лицо',
   lips: 'Губы',
 }
+
+export function getGroup(category: string): ProductGroup | undefined {
+  return (Object.keys(productGroups) as ProductGroup[]).find((group) =>
+    productGroups[group].includes(category)
+  )
+}

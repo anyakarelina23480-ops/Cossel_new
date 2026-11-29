@@ -1,7 +1,13 @@
 import { useState } from 'react'
 import type { Product } from '../data/products'
 import { API_URL } from '../data/config'
-import { productGroups, groupLabels, type ProductGroup } from '../data/categories'
+import {
+  productGroups,
+  groupLabels,
+  getGroup,
+  type ProductGroup,
+} from '../data/categories'
+import { featureOptions, brandOptions } from '../data/features'
 
 interface AddProductFormProps {
   onProductAdded: (product: Product) => void
@@ -13,25 +19,30 @@ function AddProductForm({ onProductAdded, onCancel }: AddProductFormProps) {
   const [brand, setBrand] = useState('')
   const [category, setCategory] = useState('')
   const [image, setImage] = useState('')
-  const [type, setType] = useState('')
+  const [features, setFeatures] = useState<string[]>([])
   const [ingredients, setIngredients] = useState('')
   const [description, setDescription] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
+  const group = getGroup(category)
+
+  function toggleFeature(value: string): void {
+    setFeatures((previous) =>
+      previous.includes(value)
+        ? previous.filter((item) => item !== value)
+        : [...previous, value]
+    )
+  }
+
+  function handleCategoryChange(value: string): void {
+    setCategory(value)
+    setFeatures([]) 
+  }
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError('')
-
-    const newProduct = {
-      name: name.trim(),
-      brand: brand.trim(),
-      category,
-      image: image.trim(),
-      type: type.split(',').map(item => item.trim()).filter(Boolean),
-      ingredients: ingredients.trim(),
-      description: description.trim(),
-    }
 
     if (
       !name.trim() ||
@@ -40,11 +51,22 @@ function AddProductForm({ onProductAdded, onCancel }: AddProductFormProps) {
       !image.trim() ||
       !ingredients.trim() ||
       !description.trim() ||
-      newProduct.type.length === 0
-) {
+      features.length === 0
+    ) {
       setError('Заполните все обязательные поля')
       return
     }
+
+    const newProduct = {
+      name: name.trim(),
+      brand: brand.trim(),
+      category,
+      image: image.trim(),
+      type: features,
+      ingredients: ingredients.trim(),
+      description: description.trim(),
+    }
+
     try {
       setLoading(true)
 
@@ -77,31 +99,44 @@ function AddProductForm({ onProductAdded, onCancel }: AddProductFormProps) {
       <input
         id="product-name"
         value={name}
-        onChange={event => setName(event.target.value)}
+        onChange={(event) => setName(event.target.value)}
         required
       />
 
       <label htmlFor="product-brand">Бренд:</label>
-      <input
+      <select
         id="product-brand"
         value={brand}
-        onChange={event => setBrand(event.target.value)}
+        onChange={(event) => setBrand(event.target.value)}
         required
-      />
+      >
+        <option value="" disabled>
+          Выберите бренд
+        </option>
+        {brandOptions.map((item) => (
+          <option key={item} value={item}>
+            {item}
+          </option>
+        ))}
+      </select>
 
       <label htmlFor="product-category">Категория:</label>
       <select
         id="product-category"
         value={category}
-        onChange={event => setCategory(event.target.value)}
+        onChange={(event) => handleCategoryChange(event.target.value)}
         required
       >
-        <option value="" disabled>Выберите категорию</option>
+        <option value="" disabled>
+          Выберите категорию
+        </option>
 
-        {(Object.keys(productGroups) as ProductGroup[]).map(group => (
-          <optgroup key={group} label={groupLabels[group]}>
-            {productGroups[group].map(item => (
-              <option key={item} value={item}>{item}</option>
+        {(Object.keys(productGroups) as ProductGroup[]).map((item) => (
+          <optgroup key={item} label={groupLabels[item]}>
+            {productGroups[item].map((categoryName) => (
+              <option key={categoryName} value={categoryName}>
+                {categoryName}
+              </option>
             ))}
           </optgroup>
         ))}
@@ -111,24 +146,34 @@ function AddProductForm({ onProductAdded, onCancel }: AddProductFormProps) {
       <input
         id="product-image"
         value={image}
-        onChange={event => setImage(event.target.value)}
+        onChange={(event) => setImage(event.target.value)}
         placeholder="/src/assets/images/example.jpg"
         required
       />
 
-      <label htmlFor="product-type">Особенности:</label>
-      <input
-        id="product-type"
-        value={type}
-        onChange={event => setType(event.target.value)}
-        required
-      />
+      <fieldset>
+        <legend>Особенности:</legend>
+        {group ? (
+          featureOptions[group].map((option) => (
+            <label key={option.value}>
+              <input
+                type="checkbox"
+                checked={features.includes(option.value)}
+                onChange={() => toggleFeature(option.value)}
+              />
+              {option.label}
+            </label>
+          ))
+        ) : (
+          <span>Сначала выберите категорию</span>
+        )}
+      </fieldset>
 
       <label htmlFor="product-ingredients">Состав:</label>
       <textarea
         id="product-ingredients"
         value={ingredients}
-        onChange={event => setIngredients(event.target.value)}
+        onChange={(event) => setIngredients(event.target.value)}
         required
       />
 
@@ -136,7 +181,7 @@ function AddProductForm({ onProductAdded, onCancel }: AddProductFormProps) {
       <textarea
         id="product-description"
         value={description}
-        onChange={event => setDescription(event.target.value)}
+        onChange={(event) => setDescription(event.target.value)}
         required
       />
 
