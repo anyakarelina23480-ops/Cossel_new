@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 import type { Product } from '../data/products'
 import ProductList from '../components/ProductList'
 import AddProductForm from '../components/AddProductForm'
-import { productGroups, groupLabels, type ProductGroup } from '../data/categories'
+import { productGroups, groupLabels, getGroup, type ProductGroup } from '../data/categories'
 import { API_URL } from '../data/config'
+import { featureOptions } from '../data/features'
 
 type SortOption = 'default' | 'name-asc' | 'name-desc' | 'brand-asc'
 
@@ -55,9 +56,8 @@ function Catalog() {
   const brands = [...new Set(products.map((product) => product.brand))].sort(
     (a, b) => a.localeCompare(b, 'ru')
   )
-  const features = [
-    ...new Set(products.flatMap((product) => product.type)),
-  ].sort((a, b) => a.localeCompare(b, 'ru'))
+  const group = getGroup(category)
+  const featureChoices = group ? featureOptions[group] : []
 
   const filteredProducts = products.filter((product) => {
     const query = search.trim().toLowerCase()
@@ -140,10 +140,12 @@ function Catalog() {
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
-
         <select
           value={category}
-          onChange={(event) => setCategory(event.target.value)}
+          onChange={(event) => {
+            setCategory(event.target.value)
+          setFeature('')
+          }}
         >
           <option value="">Все категории</option>
 
@@ -170,11 +172,14 @@ function Catalog() {
         <select
           value={feature}
           onChange={(event) => setFeature(event.target.value)}
+          disabled={!group}
         >
-          <option value="">Все особенности</option>
-          {features.map((item) => (
-            <option key={item} value={item}>
-              {item}
+          <option value="">
+            {group ? 'Все особенности' : 'Сначала выберите категорию'}
+          </option>
+          {featureChoices.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
             </option>
           ))}
         </select>

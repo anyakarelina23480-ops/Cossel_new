@@ -798,3 +798,8 @@
   margin-right: 8px;
   accent-color: #aa81a1;
 }
+
+.filters select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
