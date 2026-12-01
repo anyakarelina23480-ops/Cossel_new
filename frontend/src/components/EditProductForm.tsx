@@ -8,6 +8,7 @@ import {
   type ProductGroup,
 } from '../data/categories'
 import { featureOptions, brandOptions } from '../data/features'
+import { useCategories } from '../hooks/useCategories'
 
 interface EditProductFormProps {
   product: Product
@@ -31,7 +32,7 @@ function EditProductForm({
   const [loading, setLoading] = useState(false)
 
   const group = getGroup(category)
-
+  const { categories } = useCategories()
   const brandChoices = brandOptions.includes(product.brand)
     ? brandOptions
     : [product.brand, ...brandOptions]
@@ -65,20 +66,24 @@ function EditProductForm({
       setError('Заполните все обязательные поля')
       return
     }
+    const selectedCategory = categories.find((item) => item.name === category)
 
+    if (!selectedCategory) {
+      setError('Не удалось определить категорию. Проверьте работу сервера.')
+      return
+    }
     try {
       setLoading(true)
 
       const response = await fetch(`${API_URL}/${product.id}`, {
-        method: 'PUT',
+        method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          ...product,
           name: name.trim(),
           brand: brand.trim(),
-          category,
+          categoryId: selectedCategory.id,
           description: description.trim(),
           ingredients: ingredients.trim(),
           image: image.trim(),

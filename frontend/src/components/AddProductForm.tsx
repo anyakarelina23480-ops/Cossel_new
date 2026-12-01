@@ -8,6 +8,7 @@ import {
   type ProductGroup,
 } from '../data/categories'
 import { featureOptions, brandOptions } from '../data/features'
+import { useCategories } from '../hooks/useCategories'
 
 interface AddProductFormProps {
   onProductAdded: (product: Product) => void
@@ -26,6 +27,7 @@ function AddProductForm({ onProductAdded, onCancel }: AddProductFormProps) {
   const [loading, setLoading] = useState(false)
 
   const group = getGroup(category)
+  const { categories } = useCategories()
 
   function toggleFeature(value: string): void {
     setFeatures((previous) =>
@@ -56,11 +58,16 @@ function AddProductForm({ onProductAdded, onCancel }: AddProductFormProps) {
       setError('Заполните все обязательные поля')
       return
     }
+    const selectedCategory = categories.find((item) => item.name === category)
 
+    if (!selectedCategory) {
+      setError('Не удалось определить категорию. Проверьте работу сервера.')
+      return
+    }
     const newProduct = {
       name: name.trim(),
       brand: brand.trim(),
-      category,
+      categoryId: selectedCategory.id,
       image: image.trim(),
       type: features,
       ingredients: ingredients.trim(),
