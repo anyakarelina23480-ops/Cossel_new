@@ -3,20 +3,28 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import type { Category } from './category.entity';
-import { seedCategories } from './categories.seed';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Category } from './category.entity';
 import { CreateCategoryDto } from './dto/create-category.dto';
 
 @Injectable()
 export class CategoriesService {
-  private categories: Category[] = [...seedCategories];
+  constructor(
+    @InjectRepository(Category)
+    private readonly categoriesRepository: Repository<Category>,
+  ) {}
 
-  findAll(): Category[] {
-    return this.categories;
+  findAll(): Promise<Category[]> {
+    return this.categoriesRepository.find({ order: { id: 'ASC' } });
   }
 
-  findOne(id: number): Category {
-    const category = this.categories.find((item) => item.id === id);
+  findOneOrNull(id: number): Promise<Category | null> {
+    return this.categoriesRepository.findOneBy({ id });
+  }
+
+  async findOne(id: number): Promise<Category> {
+    const category = await this.findOneOrNull(id);
 
     if (!category) {
       throw new NotFoundException(`Категория с id ${id} не найдена`);
@@ -25,14 +33,12 @@ export class CategoriesService {
     return category;
   }
 
-  exists(id: number): boolean {
-    return this.categories.some((item) => item.id === id);
-  }
+  async create(dto: CreateCategoryDto): Promise<Category> {
 
-  create(dto: CreateCategoryDto): Category {
-    const duplicate = this.categories.some(
-      (item) => item.name.toLowerCase() === dto.name.toLowerCase(),
-    );
+    const duplicate = await this.categoriesRepository
+      .createQueryBuilder('category')
+      .where('LOWER(category.name) = LOWER(:name)', { name: dto.name })
+      .getExists();
 
     if (duplicate) {
       throw new BadRequestException(
@@ -40,16 +46,11 @@ export class CategoriesService {
       );
     }
 
-    const nextId =
-      this.categories.reduce((max, item) => Math.max(max, item.id), 0) + 1;
-
-    const category: Category = {
-      id: nextId,
+    const category = this.categoriesRepository.create({
       name: dto.name,
       group: dto.group,
-    };
+    });
 
-    this.categories.push(category);
-    return category;
+    return this.categoriesRepository.save(category);
   }
 }
