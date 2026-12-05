@@ -29,21 +29,21 @@ export class ProductsController {
 
   @Get()
   @ApiOperation({ summary: 'Получить список товаров' })
-  findAll(): ProductView[] {
+  findAll(): Promise<ProductView[]> {
     return this.productsService.findAll();
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Получить товар по id' })
   @ApiNotFoundResponse({ description: 'Товар не найден' })
-  findOne(@Param('id', ParseIntPipe) id: number): ProductView {
+  findOne(@Param('id', ParseIntPipe) id: number): Promise<ProductView> {
     return this.productsService.findOne(id);
   }
 
   @Post()
   @ApiOperation({ summary: 'Создать товар' })
   @ApiBadRequestResponse({ description: 'Некорректные данные' })
-  create(@Body() dto: CreateProductDto): ProductView {
+  create(@Body() dto: CreateProductDto): Promise<ProductView> {
     return this.productsService.create(dto);
   }
 
@@ -54,7 +54,7 @@ export class ProductsController {
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateProductDto,
-  ): ProductView {
+  ): Promise<ProductView> {
     return this.productsService.update(id, dto);
   }
 
@@ -63,7 +63,7 @@ export class ProductsController {
   @ApiOperation({ summary: 'Удалить товар' })
   @ApiNoContentResponse({ description: 'Товар удалён' })
   @ApiNotFoundResponse({ description: 'Товар не найден' })
-  remove(@Param('id', ParseIntPipe) id: number): void {
-    this.productsService.remove(id);
+  remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return this.productsService.remove(id);
   }
 }

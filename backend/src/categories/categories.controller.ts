@@ -1,11 +1,18 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+} from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiNotFoundResponse,
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
-import type { Category } from './category.entity';
+import { Category } from './category.entity';
 import { CategoriesService } from './categories.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
 
@@ -16,21 +23,21 @@ export class CategoriesController {
 
   @Get()
   @ApiOperation({ summary: 'Получить список категорий' })
-  findAll(): Category[] {
+  findAll(): Promise<Category[]> {
     return this.categoriesService.findAll();
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Получить категорию по id' })
   @ApiNotFoundResponse({ description: 'Категория не найдена' })
-  findOne(@Param('id', ParseIntPipe) id: number): Category {
+  findOne(@Param('id', ParseIntPipe) id: number): Promise<Category> {
     return this.categoriesService.findOne(id);
   }
 
   @Post()
   @ApiOperation({ summary: 'Создать категорию' })
   @ApiBadRequestResponse({ description: 'Некорректные данные' })
-  create(@Body() dto: CreateCategoryDto): Category {
+  create(@Body() dto: CreateCategoryDto): Promise<Category> {
     return this.categoriesService.create(dto);
   }
 }
