@@ -25,15 +25,16 @@ Backend:
 
 ## Как запустить
 Требуется Node.js версии 22 или новее. Нужны два терминала.
-1. Серверная часть (backend)
-cd backend
-npm install
-npm run start:dev
+**Серверная часть (backend)**
+1. Установить PostgreSQL и pgAdmin, создать базу cossel.
+2. В pgAdmin выполнить backend/database/schema.sql, затем backend/database/seed.sql.
+3. В папке backend скопировать .env.example в .env и указать пароль PostgreSQL.
+4. cd backend, npm install, npm run start:dev
+
 Сервер запускается на http://localhost:3000. Документация Swagger: http://localhost:3000/api/docs.
-2. Клиентская часть (frontend)
-cd frontend
-npm install
-npm run dev
+**Клиентская часть (frontend)**
+cd frontend, npm install, npm run dev
+
 Сайт открывается по адресу, который выведет Vite (http://localhost:5173).
 
 
