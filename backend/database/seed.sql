@@ -1,5 +1,3 @@
--- Начальные данные (создано скриптом make-sql-seed.mjs)
-
 INSERT INTO categories (id, name, group_code) VALUES
   (1, 'Тушь', 'eyes'),
   (2, 'Тени для век', 'eyes'),
