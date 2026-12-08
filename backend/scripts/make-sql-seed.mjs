@@ -64,7 +64,7 @@ lines.push(
   ...values(
     products.map(
       (p) =>
-        `(${p.id}, ${q(p.name)}, ${q(p.brand)}, ${p.categoryId}, ${q(p.image)}, ${q(p.ingredients)}, ${q(p.description)})`,
+        `(${p.id}, ${q(p.name)}, ${q(p.brand)}, ${p.categoryId}, ${q(p.image.replace('/src/assets/images/', '/images/'))}, ${q(p.ingredients)}, ${q(p.description)})`,
     ),
   ),
   '',

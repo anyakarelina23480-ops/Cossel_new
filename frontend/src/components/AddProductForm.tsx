@@ -154,7 +154,7 @@ function AddProductForm({ onProductAdded, onCancel }: AddProductFormProps) {
         id="product-image"
         value={image}
         onChange={(event) => setImage(event.target.value)}
-        placeholder="/src/assets/images/example.jpg"
+        placeholder="/images/example.jpg"
         required
       />
 
