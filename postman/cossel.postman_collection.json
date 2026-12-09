@@ -1,0 +1,760 @@
+{
+  "info": {
+    "name": "Cossel API",
+    "description": "Проверка REST API проекта Cossel. Перед запуском должен работать backend. Адрес API задаётся переменной коллекции baseUrl. Запрос 5 сохраняет id созданного товара в переменную productId, запросы 10, 12 и 13 используют её, поэтому запускайте коллекцию по порядку.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "1. GET /products — список товаров",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Ответ это непустой массив', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.be.an('array');",
+                  "  pm.expect(body.length).to.be.above(0);",
+                  "});",
+                  "pm.test('У товара есть нужные поля', function () {",
+                  "  const item = pm.response.json()[0];",
+                  "  ['id', 'name', 'brand', 'categoryId', 'category', 'image', 'type', 'ingredients', 'description']",
+                  "    .forEach(function (field) { pm.expect(item).to.have.property(field); });",
+                  "  pm.expect(item.type).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. GET /products/1 — один товар",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Вернулся товар с id 1', function () {",
+                  "  pm.expect(pm.response.json().id).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. GET /products/999999 — несуществующий товар (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 404', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('В теле ответа указан код ошибки 404', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('statusCode', 404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "999999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4. GET /products/abc — некорректный id (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('В теле ответа указан код ошибки 400', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('statusCode', 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "abc"
+              ]
+            }
+          }
+        },
+        {
+          "name": "5. POST /products — создание товара",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Товар создан и получил id', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property('id');",
+                  "  pm.expect(body.name).to.eql('Тестовая помада Postman');",
+                  "  pm.expect(body.category).to.eql('Помада');",
+                  "  pm.expect(body.type).to.eql(['нормальные']);",
+                  "  pm.collectionVariables.set('productId', body.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Тестовая помада Postman\",\n  \"brand\": \"Essence\",\n  \"categoryId\": 12,\n  \"image\": \"/images/test.jpg\",\n  \"type\": [\n    \"нормальные\"\n  ],\n  \"ingredients\": \"Ricinus communis oil\",\n  \"description\": \"Описание тестового товара\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "6. POST /products — название из пробелов (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('В теле ответа указан код ошибки 400', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('statusCode', 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"   \",\n  \"brand\": \"Essence\",\n  \"categoryId\": 12,\n  \"image\": \"/images/test.jpg\",\n  \"type\": [\n    \"нормальные\"\n  ],\n  \"ingredients\": \"Ricinus communis oil\",\n  \"description\": \"Описание тестового товара\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "7. POST /products — categoryId строкой (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('В теле ответа указан код ошибки 400', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('statusCode', 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Тестовая помада Postman\",\n  \"brand\": \"Essence\",\n  \"categoryId\": \"abc\",\n  \"image\": \"/images/test.jpg\",\n  \"type\": [\n    \"нормальные\"\n  ],\n  \"ingredients\": \"Ricinus communis oil\",\n  \"description\": \"Описание тестового товара\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "8. POST /products — несуществующая категория (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('В теле ответа указан код ошибки 400', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('statusCode', 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Тестовая помада Postman\",\n  \"brand\": \"Essence\",\n  \"categoryId\": 999,\n  \"image\": \"/images/test.jpg\",\n  \"type\": [\n    \"нормальные\"\n  ],\n  \"ingredients\": \"Ricinus communis oil\",\n  \"description\": \"Описание тестового товара\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "9. POST /products — особенность не из зоны категории (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('В теле ответа указан код ошибки 400', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('statusCode', 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Тестовая помада Postman\",\n  \"brand\": \"Essence\",\n  \"categoryId\": 12,\n  \"image\": \"/images/test.jpg\",\n  \"type\": [\n    \"сухая\"\n  ],\n  \"ingredients\": \"Ricinus communis oil\",\n  \"description\": \"Описание тестового товара\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "10. PATCH /products/{{productId}} — изменение товара",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Описание изменилось, id тот же', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.description).to.eql('Обновлённое описание Postman');",
+                  "  pm.expect(String(body.id)).to.eql(String(pm.collectionVariables.get('productId')));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Обновлённое описание Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "11. PATCH /products/999999 — несуществующий товар (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 404', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('В теле ответа указан код ошибки 404', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('statusCode', 404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "999999"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Не важно\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "12. DELETE /products/{{productId}} — удаление товара",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 204', function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});",
+                  "pm.test('Тело ответа пустое', function () {",
+                  "  pm.expect(pm.response.text()).to.eql('');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "13. GET /products/{{productId}} — товар после удаления (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 404', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('В теле ответа указан код ошибки 404', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('statusCode', 404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "14. GET /categories — список категорий",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Категорий не меньше 15, у каждой есть поля', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.be.an('array');",
+                  "  pm.expect(body.length).to.be.at.least(15);",
+                  "  ['id', 'name', 'group'].forEach(function (field) { pm.expect(body[0]).to.have.property(field); });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "15. GET /categories/6 — одна категория",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Это категория Пудра из зоны face', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.name).to.eql('Пудра');",
+                  "  pm.expect(body.group).to.eql('face');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories/6",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                "6"
+              ]
+            }
+          }
+        },
+        {
+          "name": "16. GET /categories/999 — несуществующая категория (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 404', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('В теле ответа указан код ошибки 404', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('statusCode', 404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories/999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                "999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "17. POST /categories — недопустимая зона (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('В теле ответа указан код ошибки 400', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('statusCode', 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Тестовая категория\",\n  \"group\": \"nose\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "18. POST /categories — повторное название (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('В теле ответа указан код ошибки 400', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('statusCode', 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Пудра\",\n  \"group\": \"face\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "productId",
+      "value": ""
+    }
+  ]
+}
